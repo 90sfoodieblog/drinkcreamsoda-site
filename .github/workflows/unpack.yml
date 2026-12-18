@@ -1,0 +1,23 @@
+name: unpack
+on:
+  push:
+    paths:
+      - 'drinkcreamsoda-b2.zip'
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack and sync site
+        run: |
+          set -e
+          for z in drinkcreamsoda-a.zip drinkcreamsoda-b1.zip drinkcreamsoda-b2.zip; do unzip -oq "$z"; done
+          rsync -a --delete --exclude='.git' --exclude='.github' --exclude='drinkcreamsoda-*.zip' dist/ ./
+          rm -rf dist drinkcreamsoda-a.zip drinkcreamsoda-b1.zip drinkcreamsoda-b2.zip .github/workflows/unpack.yml
+          git config user.name "nova-deploy"
+          git config user.email "nova-7724@muse.ai"
+          git add -A
+          git commit -m "DrinkCreamSoda fix pass 2026-12-18"
+          git push
