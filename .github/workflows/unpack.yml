@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'drinkcreamsoda-b2.zip'
+  workflow_dispatch:
 jobs:
   unpack:
     runs-on: ubuntu-latest
@@ -13,9 +14,11 @@ jobs:
       - name: Unpack and sync site
         run: |
           set -e
-          for z in drinkcreamsoda-a.zip drinkcreamsoda-b1.zip drinkcreamsoda-b2.zip; do unzip -oq "$z"; done
-          rsync -a --delete --exclude='.git' --exclude='.github' --exclude='drinkcreamsoda-*.zip' dist/ ./
-          rm -rf dist drinkcreamsoda-a.zip drinkcreamsoda-b1.zip drinkcreamsoda-b2.zip .github/workflows/unpack.yml
+          mkdir -p /tmp/site
+          for z in drinkcreamsoda-a.zip drinkcreamsoda-b1.zip drinkcreamsoda-b2.zip; do unzip -oq "$z" -d /tmp/site; done
+          rsync -a --delete --exclude='.git' --exclude='.github' --exclude='drinkcreamsoda-*.zip' /tmp/site/dist/ ./
+          rm -f drinkcreamsoda-a.zip drinkcreamsoda-b1.zip drinkcreamsoda-b2.zip
+          rm -rf .github/workflows/unpack.yml
           git config user.name "nova-deploy"
           git config user.email "nova-7724@muse.ai"
           git add -A
